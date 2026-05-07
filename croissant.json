@@ -44,7 +44,7 @@
   "conformsTo": "http://mlcommons.org/croissant/1.0",
   "license": "https://creativecommons.org/licenses/by/4.0/",
   "version": "1.0.0",
-  "url": "https://example.org/mrag-order",
+  "url": "https://anonymous.4open.science/r/mrag-order-C764/",
   "citeAs": "Anonymous (2026). MRAG-Order: an evaluation artifact for retrieved-image-set order sensitivity in multimodal RAG. NeurIPS 2026 E&D Track (under review).",
   "keywords": ["multimodal RAG", "evaluation artifact", "stress-test", "order sensitivity", "VLM"],
   "creator": [{"@type": "Organization", "name": "Anonymous"}],
