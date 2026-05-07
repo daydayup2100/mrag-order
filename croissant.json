@@ -1,0 +1,203 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {"@id": "cr:data", "@type": "@json"},
+    "dataType": {"@id": "cr:dataType", "@type": "@vocab"},
+    "dct": "http://purl.org/dc/terms/",
+    "equivalentProperty": "cr:equivalentProperty",
+    "examples": {"@id": "cr:examples", "@type": "@json"},
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "samplingRate": "cr:samplingRate",
+    "sc": "https://schema.org/",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "wd": "https://www.wikidata.org/wiki/"
+  },
+  "@type": "sc:Dataset",
+  "name": "MRAG-Order",
+  "description": "MRAG-Order is an evaluation artifact (frozen permutation/retrieval schedules + scoring scripts + cross-family baseline pass) for retrieved-image-set order sensitivity in multimodal RAG. It is layered on top of the MRAG-Bench dataset (Hu et al., ICLR 2025) without redistributing imagery.",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "version": "1.0.0",
+  "url": "https://example.org/mrag-order",
+  "citeAs": "Anonymous (2026). MRAG-Order: an evaluation artifact for retrieved-image-set order sensitivity in multimodal RAG. NeurIPS 2026 E&D Track (under review).",
+  "keywords": ["multimodal RAG", "evaluation artifact", "stress-test", "order sensitivity", "VLM"],
+  "creator": [{"@type": "Organization", "name": "Anonymous"}],
+  "publisher": {"@type": "Organization", "name": "Anonymous"},
+  "datePublished": "2026-04-27",
+  "isLiveDataset": false,
+  "rai:dataCollection": "Derived from MRAG-Bench (uclanlp/MRAG-Bench, CC-BY-4.0). We never redistribute MRAG-Bench imagery; we only release derivative artifacts: (a) the 8-order permutation schedule per question; (b) the hard-distractor index pointing into MRAG-Bench's own image IDs; (c) ColPali natural top-5 retrieval IDs; (d) per-(model, condition) prediction JSONL.",
+  "rai:dataPreprocessingProtocol": "Schedules generated with seed_base=42 and per-qid seeds {42..47} (random_0..random_5) plus deterministic gt_first / gt_last. Distractors mined with ColPali v1.2 over the 6,255-image MRAG-Bench GT corpus and verified to share scenario class with the focal question.",
+  "rai:dataAnnotationProtocol": "All ground-truth labels inherit verbatim from MRAG-Bench. No new annotation.",
+  "rai:dataReleaseMaintenancePlan": "Schemas are version-pinned (release/schema/{prediction,schedule}_schema_v1.json). Predictions and schedules versioned via filename suffix. Leaderboard scoring frozen at submission time.",
+  "rai:personalSensitiveInformation": "Inherited from MRAG-Bench; the upstream paper documents no PII in the corpus.",
+  "rai:dataBiases": "Order sensitivity findings are demonstrated on five English-only VLMs (Qwen2-VL-7B, Qwen2.5-VL-7B, InternVL2.5-8B, LLaVA-NeXT-Interleave-7B, Phi-3.5-Vision). Generalization to other languages and to closed-source models (GPT-4o, Gemini, Claude) is not warranted by the artifact.",
+  "rai:dataLimitations": "(i) The Incomplete scenario is excluded from the per-image-branch protocol because it has only 1 GT image; (ii) ColPali natural top-5 retrieval has 3.3% GT-hit rate and is reported separately as a retrieval-failure stress condition rather than as a clean order-sensitivity readout; (iii) the InternVL avg_logit pooling collapse (-13.3 pt at 30q smoke) needs full-scale replication on this artifact's W1 cell before being claimed at scale.",
+  "rai:socialImpact": "The artifact aims to make multimodal RAG reliability claims more falsifiable and is unlikely to enable new harms beyond those of the upstream MRAG-Bench dataset.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "schedule-v1",
+      "name": "schedule_v1.json",
+      "description": "Frozen 8-order permutation schedule per question.",
+      "contentUrl": "release/order_schedules/schedule_v1.json",
+      "encodingFormat": "application/json",
+      "sha256": "TBD-after-freeze"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "distractors-v1",
+      "name": "distractors_v1.json",
+      "description": "ColPali-mined hard-distractor index — references upstream MRAG-Bench image IDs only; no imagery embedded.",
+      "contentUrl": "release/distractor_index/distractors_v1.json",
+      "encodingFormat": "application/json",
+      "sha256": "TBD-after-freeze"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "prediction-schema-v1",
+      "name": "prediction_schema_v1.json",
+      "description": "JSON schema for leaderboard-submitted predictions.jsonl files.",
+      "contentUrl": "release/schema/prediction_schema_v1.json",
+      "encodingFormat": "application/json",
+      "sha256": "TBD-after-freeze"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "scoring-script",
+      "name": "compute_official_metric.py",
+      "description": "The leaderboard scorer; freezes the official MRAG-Bench letter-extraction protocol plus our paired-flip / order-flip metrics.",
+      "contentUrl": "release/scoring/compute_official_metric.py",
+      "encodingFormat": "text/x-python",
+      "sha256": "TBD-after-freeze"
+    },
+    {
+      "@type": "cr:FileSet",
+      "@id": "predictions",
+      "name": "predictions",
+      "description": "Per-(model, condition) predictions in the official schema.",
+      "encodingFormat": "application/jsonlines",
+      "includes": "release/predictions/*.jsonl"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "schedule",
+      "name": "schedule",
+      "description": "8-order permutation schedule per MRAG-Bench question. Sourced from release/order_schedules/schedule_v1.json (schedule-v1 FileObject).",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "schedule/qid",
+          "name": "qid",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {"@id": "schedule-v1"},
+            "extract": {"jsonPath": "$.entries[*].qid"}
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "schedule/order_label",
+          "name": "order_label",
+          "dataType": "sc:Text",
+          "examples": ["random_0", "random_1", "random_2", "random_3", "random_4", "random_5", "gt_first", "gt_last"],
+          "source": {
+            "fileObject": {"@id": "schedule-v1"},
+            "extract": {"jsonPath": "$.entries[*].order_label"}
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "schedule/perm",
+          "name": "perm",
+          "dataType": "sc:Text",
+          "description": "Stringified permutation of evidence indices for this (qid, order).",
+          "source": {
+            "fileObject": {"@id": "schedule-v1"},
+            "extract": {"jsonPath": "$.entries[*].perm"}
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "predictions-records",
+      "name": "predictions-records",
+      "description": "Per-row VLM prediction. Sourced from release/predictions/*.jsonl (predictions FileSet).",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "predictions-records/qid",
+          "name": "qid",
+          "dataType": "sc:Text",
+          "source": {"fileSet": {"@id": "predictions"}, "extract": {"column": "qid"}}
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "predictions-records/condition",
+          "name": "condition",
+          "dataType": "sc:Text",
+          "examples": ["clean_gt", "gt_plus_3distract", "natural_top5"],
+          "source": {"fileSet": {"@id": "predictions"}, "extract": {"column": "condition"}}
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "predictions-records/order_label",
+          "name": "order_label",
+          "dataType": "sc:Text",
+          "source": {"fileSet": {"@id": "predictions"}, "extract": {"column": "order_label"}}
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "predictions-records/pred",
+          "name": "pred",
+          "dataType": "sc:Text",
+          "examples": ["A", "B", "C", "D"],
+          "source": {"fileSet": {"@id": "predictions"}, "extract": {"column": "pred"}}
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "predictions-records/gt",
+          "name": "gt",
+          "dataType": "sc:Text",
+          "examples": ["A", "B", "C", "D"],
+          "source": {"fileSet": {"@id": "predictions"}, "extract": {"column": "gt"}}
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "predictions-records/raw_text",
+          "name": "raw_text",
+          "dataType": "sc:Text",
+          "source": {"fileSet": {"@id": "predictions"}, "extract": {"column": "raw_text"}}
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+MRAG-Order — License
+====================
+
+This artifact contains material released under TWO separate licenses,
+with the boundary defined as follows.
+
+--------------------------------------------------------------------
+A. DATA, METADATA, MANIFEST, SCHEDULES, INDICES, FIGURES, TABLES, LOGS
+--------------------------------------------------------------------
+
+License: Creative Commons Attribution 4.0 International (CC-BY-4.0)
+SPDX-License-Identifier: CC-BY-4.0
+Canonical legal text: https://creativecommons.org/licenses/by/4.0/legalcode
+Human-readable summary: https://creativecommons.org/licenses/by/4.0/
+
+You are free to:
+  * Share — copy and redistribute the material in any medium or format
+  * Adapt — remix, transform, and build upon the material for any
+    purpose, even commercially.
+
+Under the following terms:
+  * Attribution — You must give appropriate credit, provide a link to
+    the license, and indicate if changes were made. You may do so in
+    any reasonable manner, but not in any way that suggests the
+    licensor endorses you or your use.
+
+For the period of double-blind review, attribution is satisfied by
+citing the anonymous-review record on OpenReview. Upon acceptance, the
+canonical citation in `croissant.json` (`citeAs` field) will be updated
+to a non-anonymous form.
+
+This part of the artifact covers, but is not limited to:
+  * croissant.json (the manifest itself)
+  * order_schedules/*.json (8-order permutation schedules) — when added
+  * distractor_index/*.json (ColPali-mined C₂ distractor indices) — when added
+  * predictions/*.jsonl (per-cell prediction logs) — when added
+  * schema/*.json (JSON Schema files) — when added
+  * tables/* (result tables in JSON, Markdown, TeX form)
+  * figures/* (rendered figures and provenance metadata)
+
+Note that this license applies to artifacts authored as part of
+MRAG-Order. It does NOT alter or supersede the license of:
+  * the upstream MRAG-Bench dataset (Hu et al., ICLR 2025), whose
+    imagery is referenced by ID but never redistributed here;
+  * the ColPali v1.2 model (vidore/colpali-v1.2), whose weights are
+    used to mine distractor indices but are not redistributed here.
+
+--------------------------------------------------------------------
+B. SCORING SCRIPTS, ANALYZER, AND ANY OTHER EXECUTABLE CODE
+--------------------------------------------------------------------
+
+License: MIT License
+SPDX-License-Identifier: MIT
+
+Copyright (c) 2026 The MRAG-Order authors (Anonymous, under double-blind
+review for NeurIPS 2026 Evaluations & Datasets Track).
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+This part of the artifact covers, but is not limited to:
+  * scoring/compute_official_metric.py — when added
+  * scoring/paired_bootstrap.py — when added
+  * any other *.py / *.sh shipped under this artifact
+
+--------------------------------------------------------------------
+C. CAMERA-READY UPDATE
+--------------------------------------------------------------------
+
+If the paper is accepted, both license declarations above will be
+re-issued under non-anonymous authorship at the camera-ready deadline,
+with no change to the license terms themselves. The full CC-BY-4.0
+legal code (currently linked) will be embedded inline in this file at
+that point.
