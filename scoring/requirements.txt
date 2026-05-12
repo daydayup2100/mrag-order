@@ -1,0 +1,7 @@
+# MRAG-Order scoring + audit-harness Python dependencies.
+# Pinned to versions used to produce the paper numbers.
+# A wider compatible range likely works; these are the verified pins.
+
+numpy>=1.26,<3.0
+mlcroissant==1.1.0
+jsonschema>=4.20

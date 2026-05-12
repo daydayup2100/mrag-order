@@ -40,69 +40,109 @@
   },
   "@type": "sc:Dataset",
   "name": "MRAG-Order",
-  "description": "MRAG-Order is an evaluation artifact (frozen permutation/retrieval schedules + scoring scripts + cross-family baseline pass) for retrieved-image-set order sensitivity in multimodal RAG. It is layered on top of the MRAG-Bench dataset (Hu et al., ICLR 2025) without redistributing imagery.",
+  "description": "MRAG-Order is a matched-protocol audit harness for the MRAG-Bench multimodal retrieval-augmented QA benchmark (Hu et al., ICLR 2025). The artifact fixes 8 deterministic evidence-order schedules per question and evaluates them under three retrieval conditions (clean ground-truth, ColPali distractor-augmented, and natural ColPali top-5). It is used in the accompanying paper to audit one protocol axis (query-image retention) on Qwen2.5-VL-7B and InternVL2.5-8B, with a comparable-core official-protocol pass that additionally covers Phi-3.5-Vision. MRAG-Order is not a new benchmark, metric, mitigation, or leaderboard. The artifact does not redistribute MRAG-Bench imagery; it releases derivative artifacts only (schedules, distractor indices, scoring scripts, paired-bootstrap analyzer, prediction logs, and release metadata).",
   "conformsTo": "http://mlcommons.org/croissant/1.0",
   "license": "https://creativecommons.org/licenses/by/4.0/",
   "version": "1.0.0",
-  "url": "https://anonymous.4open.science/r/mrag-order-C764/",
-  "citeAs": "Anonymous (2026). MRAG-Order: an evaluation artifact for retrieved-image-set order sensitivity in multimodal RAG. NeurIPS 2026 E&D Track (under review).",
-  "keywords": ["multimodal RAG", "evaluation artifact", "stress-test", "order sensitivity", "VLM"],
+  "url": "https://anonymous.4open.science/r/mrag-order-C764",
+  "citeAs": "Anonymous (2026). MRAG-Order: Auditing Query-Image Retention in MRAG-Bench Evaluation. NeurIPS 2026 Evaluations & Datasets Track (under review).",
+  "keywords": ["multimodal RAG", "evaluation artifact", "audit harness", "protocol invariance", "order sensitivity", "query-image retention", "VLM", "MRAG-Bench"],
   "creator": [{"@type": "Organization", "name": "Anonymous"}],
   "publisher": {"@type": "Organization", "name": "Anonymous"},
   "datePublished": "2026-04-27",
   "isLiveDataset": false,
-  "rai:dataCollection": "Derived from MRAG-Bench (uclanlp/MRAG-Bench, CC-BY-4.0). We never redistribute MRAG-Bench imagery; we only release derivative artifacts: (a) the 8-order permutation schedule per question; (b) the hard-distractor index pointing into MRAG-Bench's own image IDs; (c) ColPali natural top-5 retrieval IDs; (d) per-(model, condition) prediction JSONL.",
-  "rai:dataPreprocessingProtocol": "Schedules generated with seed_base=42 and per-qid seeds {42..47} (random_0..random_5) plus deterministic gt_first / gt_last. Distractors mined with ColPali v1.2 over the 6,255-image MRAG-Bench GT corpus and verified to share scenario class with the focal question.",
+  "rai:dataCollection": "Derived from MRAG-Bench (uclanlp/MRAG-Bench, CC-BY-4.0). MRAG-Bench imagery is not redistributed. The artifact releases derivative material only: (a) 8 deterministic evidence-order schedules per question; (b) the C2 hard-distractor index, pointing into MRAG-Bench's own image IDs; (c) ColPali v1.2 natural top-5 retrieval IDs for the C3 condition; (d) per-(model, condition, order, qid) prediction JSONL for the audited cells.",
+  "rai:dataPreprocessingProtocol": "Schedules are generated with a fixed seed base 42 and per-question seeds {42..47} for the six random permutations, plus two deterministic anchors that depend on the retrieval condition (gt_first/gt_last for C1 and C2, canonical/reverse for C3). C2 distractors are mined with ColPali v1.2 (vidore/colpali-v1.2) from the question's scenario pool. Decoding is greedy (T=0); the audit-side decoder is a constrained first-token argmax over {A,B,C,D}, validated as a less-than-or-equal-to-0.6 pp proxy for upstream MRAG-Bench's free-form parser on the official input and prompt.",
   "rai:dataAnnotationProtocol": "All ground-truth labels inherit verbatim from MRAG-Bench. No new annotation.",
-  "rai:dataReleaseMaintenancePlan": "Schemas are version-pinned (release/schema/{prediction,schedule}_schema_v1.json). Predictions and schedules versioned via filename suffix. Leaderboard scoring frozen at submission time.",
-  "rai:personalSensitiveInformation": "Inherited from MRAG-Bench; the upstream paper documents no PII in the corpus.",
-  "rai:dataBiases": "Order sensitivity findings are demonstrated on five English-only VLMs (Qwen2-VL-7B, Qwen2.5-VL-7B, InternVL2.5-8B, LLaVA-NeXT-Interleave-7B, Phi-3.5-Vision). Generalization to other languages and to closed-source models (GPT-4o, Gemini, Claude) is not warranted by the artifact.",
-  "rai:dataLimitations": "(i) The Incomplete scenario is excluded from the per-image-branch protocol because it has only 1 GT image; (ii) ColPali natural top-5 retrieval has 3.3% GT-hit rate and is reported separately as a retrieval-failure stress condition rather than as a clean order-sensitivity readout; (iii) the InternVL avg_logit pooling collapse (-13.3 pt at 30q smoke) needs full-scale replication on this artifact's W1 cell before being claimed at scale.",
-  "rai:socialImpact": "The artifact aims to make multimodal RAG reliability claims more falsifiable and is unlikely to enable new harms beyond those of the upstream MRAG-Bench dataset.",
+  "rai:dataUseCases": "Intended uses: (1) attaching a matched-protocol audit pass to MRAG-Bench reliability numbers reported under non-official or under-specified multimodal interface choices, with paper-style ΔM0 / ΔAcc disclosed; (2) swapping in a different retriever for the C3 condition without re-hosting imagery; (3) reusing the same claim-table structure to record what reliability claims are supported under which protocol assumptions for further protocol variants. Not intended: as a new benchmark, a leaderboard, a mitigation, or a model-level capability claim.",
+  "rai:dataReleaseMaintenancePlan": "Schemas are version-pinned (schema/prediction_schema_v1.json). Predictions, schedules, distractor indices, and retrieval indices are versioned via filename suffix. The audit-side scoring contract is frozen at submission time and recorded in scoring/compute_official_metric.py. A non-anonymous, permanently-hosted mirror is planned for the camera-ready deadline conditional on acceptance.",
+  "rai:hasSyntheticData": false,
+  "rai:personalSensitiveInformation": "Inherited from MRAG-Bench; the upstream dataset documents no personally identifiable information in the corpus and this artifact does not add any.",
+  "rai:dataBiases": "Audit scope is limited. The query-image-retention ablation and the direct query-dropped-vs-official audit are measured on Qwen2.5-VL-7B and InternVL2.5-8B at the matched 1251-qid intersection across all three retrieval conditions. The comparable-core official-protocol pass additionally covers Phi-3.5-Vision. All audited backbones are open-weight 7-8B-parameter English-language VLMs. Generalization to other languages, larger / closed-source / instruction-tuned model families, or other multimodal RAG benchmarks is not warranted by this artifact.",
+  "rai:dataLimitations": "(i) The C3 natural top-5 condition is a ColPali-v1.2-specific retrieval-failure stress regime: the retriever returns the ground-truth image in its top five for only 2.96% of the matched 1251 questions, so C3 reads as anchor + fallback movement combined, not as a clean order-sensitivity result. (ii) Cross-architecture C3 magnitude is attenuated approximately 3.4x on InternVL2.5-8B (+8.23 pp [+5.12, +11.43]) versus Qwen2.5-VL-7B (+27.90 pp [+24.38, +31.33]); direction and significance replicate but magnitude is backbone-modulated. (iii) Decoding is greedy (T=0); a T=0.7 sensitivity sweep shows absolute M0/M1 inflate but paired audit deltas are unaffected. (iv) The order-schedule budget is K=8; the artifact does not enumerate all permutations and the per-question reliability statistics are non-decreasing in K. (v) The 2x2 prompt-x-image-set attribution control was run only on Qwen2.5-VL-7B and only on the controlled-retrieval cells C1 and C2; cross-backbone replication of the prompt-only / image-only decomposition and an analogous C3 control are left to future releases.",
+  "rai:socialImpact": "The artifact is intended to make multimodal-RAG reliability claims on MRAG-Bench more reportable and more falsifiable by tying them to an explicit protocol contract. It is not a system that interacts with humans or that produces consequential decisions, and it is unlikely to enable new harms beyond those of the upstream MRAG-Bench dataset.",
+  "prov:wasDerivedFrom": "https://huggingface.co/datasets/uclanlp/MRAG-Bench",
+  "prov:wasGeneratedBy": "Schedule: deterministic 8-order generation per question with seed_base=42 and per-qid seeds 42..47 for the six random permutations, plus two condition-specific deterministic anchors. Distractor index: ColPali v1.2 (vidore/colpali-v1.2) hard-distractor mining from each question's scenario pool. Prediction logs: per-backbone vLLM inference at T=0 greedy decoding with constrained first-token argmax over {A,B,C,D}, then the released scoring/compute_official_metric.py with scoring/paired_bootstrap.py (B=5000, seed=42) to compute M0/M1/Acc and 95% paired-qid bootstrap intervals.",
   "distribution": [
     {
       "@type": "cr:FileObject",
       "@id": "schedule-v1",
       "name": "schedule_v1.json",
-      "description": "Frozen 8-order permutation schedule per question.",
-      "contentUrl": "release/order_schedules/schedule_v1.json",
+      "description": "Frozen 8-order permutation schedule per question, covering C1/C2/C3. C1 and C3 use random_0..5 + canonical + reverse anchors; C2 uses random_0..5 + gt_first + gt_last. Total 30024 entries (3 cells x 1251 qids x 8 orders).",
+      "contentUrl": "order_schedules/schedule_v1.json",
       "encodingFormat": "application/json",
-      "sha256": "TBD-after-freeze"
+      "sha256": "a3aa21eb287df016c4f6636723f88451c7108f13a8915259f1adeeb6f503ba7b"
     },
     {
       "@type": "cr:FileObject",
-      "@id": "distractors-v1",
-      "name": "distractors_v1.json",
-      "description": "ColPali-mined hard-distractor index — references upstream MRAG-Bench image IDs only; no imagery embedded.",
-      "contentUrl": "release/distractor_index/distractors_v1.json",
+      "@id": "distractors-v1-legacy",
+      "name": "distractors_v1_legacy.json",
+      "description": "ColPali-mined hard-distractor index for the C2 condition, legacy snapshot. Used to produce the +6.08 pp Qwen C2 direct-implementation-variant headline row. References upstream MRAG-Bench image IDs only; no imagery embedded.",
+      "contentUrl": "distractor_index/distractors_v1_legacy.json",
       "encodingFormat": "application/json",
-      "sha256": "TBD-after-freeze"
+      "sha256": "f762c527e60d20796cd52d57b15da28e794c3b59c0392aa6a8a8953ec3140b81"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "distractors-v1-slotv1",
+      "name": "distractors_v1_slotv1.json",
+      "description": "ColPali-mined hard-distractor index for the C2 condition, slot-v1 snapshot. Used to produce the +5.36 pp Qwen C2 q-retention-ablation headline row and the +5.68 pp alternate-index check. References upstream MRAG-Bench image IDs only.",
+      "contentUrl": "distractor_index/distractors_v1_slotv1.json",
+      "encodingFormat": "application/json",
+      "sha256": "18b9558ee07a65486bd71ec6e8812f14c2d252de94c489f57cba93931038de4a"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "c3-retrieval-top5",
+      "name": "c3_natural_top5.json",
+      "description": "ColPali-v1.2 top-5 retrieval results over the full MRAG-Bench GT corpus. Defines the C3 natural-retrieval condition. GT-hit rate is 2.96% on the matched 1251-qid set. References upstream MRAG-Bench image IDs only.",
+      "contentUrl": "retrieval/c3_natural_top5.json",
+      "encodingFormat": "application/json",
+      "sha256": "2df67a58e4a4ed7be7294365be84fd38d3656d780840aa2122f9b526d2dd0c66"
     },
     {
       "@type": "cr:FileObject",
       "@id": "prediction-schema-v1",
       "name": "prediction_schema_v1.json",
-      "description": "JSON schema for leaderboard-submitted predictions.jsonl files.",
-      "contentUrl": "release/schema/prediction_schema_v1.json",
+      "description": "JSON schema for audit-harness predictions.jsonl files.",
+      "contentUrl": "schema/prediction_schema_v1.json",
       "encodingFormat": "application/json",
-      "sha256": "TBD-after-freeze"
+      "sha256": "24830aaa6f13f408525735c353a699f0e4cc5c9dd10ff8a6ca23d794d213f496"
     },
     {
       "@type": "cr:FileObject",
       "@id": "scoring-script",
       "name": "compute_official_metric.py",
-      "description": "The leaderboard scorer; freezes the official MRAG-Bench letter-extraction protocol plus our paired-flip / order-flip metrics.",
-      "contentUrl": "release/scoring/compute_official_metric.py",
+      "description": "Audit-harness scorer: implements the constrained first-token argmax decoder, the M0/M1/accuracy statistics, and the paired-qid bootstrap (B=5000, seed=42) used in the paper.",
+      "contentUrl": "scoring/compute_official_metric.py",
       "encodingFormat": "text/x-python",
-      "sha256": "TBD-after-freeze"
+      "sha256": "f851a800c0e3d744d827ff92d887f24ab4a380d3f5d77415f66798dc9a811a94"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "paired-bootstrap",
+      "name": "paired_bootstrap.py",
+      "description": "Paired-qid bootstrap helper consumed by compute_official_metric.py.",
+      "contentUrl": "scoring/paired_bootstrap.py",
+      "encodingFormat": "text/x-python",
+      "sha256": "aab597330c70d6ae5b4bdee004b53110aa9dd4c7304ebabd59ae3577445810d3"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "mrag-order-lite-qids",
+      "name": "mrag_order_lite_qids.json",
+      "description": "MRAG-Order-Lite stratified subsample: 240 question ids (30 per scenario, 8 scenarios) for continuous-integration use without retrieval-availability filtering bias.",
+      "contentUrl": "lite/mrag_order_lite_qids.json",
+      "encodingFormat": "application/json",
+      "sha256": "03650ef2e16c31820aeaa1bf9a1c56e4d61e631f8037d04b92803da89678fbd7"
     },
     {
       "@type": "cr:FileSet",
       "@id": "predictions",
       "name": "predictions",
-      "description": "Per-(model, condition) predictions in the official schema.",
+      "description": "Per-(model, condition, order, qid) prediction records produced by greedy T=0 inference under the audit-side constrained first-token decoder. Covers Qwen2.5-VL-7B and InternVL2.5-8B across C1/C2/C3 in {official, q-retention-neutral, direct query-dropped variant} protocols, plus Qwen prompt-control quadrants (A_neu) on C1/C2 and Phi-3.5-Vision C2 official for the comparable core. 22 cells in total, 10008 records per cell (1251 qids x 8 orders).",
       "encodingFormat": "application/jsonlines",
-      "includes": "release/predictions/*.jsonl"
+      "includes": "predictions/*.jsonl"
     }
   ],
   "recordSet": [

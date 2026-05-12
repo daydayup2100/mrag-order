@@ -1,111 +1,131 @@
-# Sanity reproduction (planned, ~10 minutes on a single 24 GB GPU)
+# Sanity reproduction walkthrough
 
-This document describes the reviewer-walkthrough reproduction path that
-will be executable once the scoring scripts and the Qwen2.5-VL-7B C₂
-prediction-log file land in this anonymous release. Both are listed as
-**forthcoming** in `README.md` and `CHANGELOG.md`; this file describes
-the *interface* so that reviewers can sanity-check the planned workflow
-even before the underlying files arrive.
-
----
-
-## Target cell
-
-The MVP reproduction targets **one cell of Table 4** in the main paper:
-
-> **Qwen2.5-VL-7B × condition C₂ (gt + 3 ColPali distractors) × neutral-prompt
-> q-retention ablation × MRAG-Order-Lite (240q stratified subsample)**.
-
-Expected output (within Monte-Carlo noise):
-
-| Statistic | Expected value | 95% paired-qid bootstrap CI | CI ⊥ 0 |
-|---|---|---|---|
-| ΔM₀ | +5.36 pp | [+2.72, +7.99] | yes |
-| ΔM₁ | +3.52 pp | [+1.04, +5.92] | yes |
-| ΔAcc | −0.55 pp | [−1.80, +0.65] | no |
-
-The full-1251q numbers above are the headline rows of the audit table
-in the paper. The MRAG-Order-Lite (240q stratified) sub-sample is
-expected to recover the **direction and significance** of the
-controlled-retrieval q-retention effect; magnitudes will fall within
-the wider Monte-Carlo bootstrap CI of the smaller sample.
+This release ships executable evidence for every numerical row of the
+matched-protocol audit table (paper Table 2). A reviewer can reproduce
+any single row in roughly 30 seconds on a single CPU core; the
+audit-table-wide loop completes in about 8 minutes. No GPU is
+required — the bundled prediction-log files contain the model's
+already-decoded answer letters.
 
 ---
 
-## Planned environment
-
-```
-python                3.12
-torch                 2.x   (CUDA 12.1)
-transformers          4.45+
-mlcroissant           1.1.0
-numpy                 1.26+
-scipy                 1.13+
-```
-
-A `requirements.txt` will accompany the scoring-script push.
-
----
-
-## Planned commands
+## 1. Environment
 
 ```bash
-# 1. validate the manifest
-mlcroissant validate --jsonld croissant.json
-
-# 2. run the audit on the bundled prediction logs (no model inference;
-#    the JSONL files contain the model's already-scored answers)
-python scoring/compute_official_metric.py \
-    --predictions     predictions/qwen25vl-7b_c2_qret-neutral_lite240.jsonl \
-    --predictions     predictions/qwen25vl-7b_c2_official_lite240.jsonl \
-    --schedule        order_schedules/schedule_v1.json \
-    --metric          M0 M1 Acc \
-    --paired-bootstrap-B 5000 \
-    --seed            42 \
-    --output          /tmp/sanity_qwen_c2_qret.json
+python -m pip install -r scoring/requirements.txt
 ```
 
-Expected runtime: under 60 s on a CPU. No GPU is required for this
-sanity cell — the prediction logs already contain decoded model
-answers.
+`numpy` (≥ 1.26) is the only runtime requirement for the scorer.
+`mlcroissant` is optional (re-validates the manifest); `jsonschema`
+is optional (re-validates the prediction-log schema).
 
 ---
 
-## Optional: end-to-end reproduction (requires a GPU)
+## 2. Headline reproduction (one row, ~30 s)
 
-For reviewers who want to verify the prediction logs themselves rather
-than trust them, an `end_to_end_lite.sh` script will be shipped that:
+Target: paper Table 2 row **"Qwen $C_2$ q-ret"** = +5.36 pp [+2.72, +7.99].
 
-1. Pulls the MRAG-Bench imagery from the upstream `uclanlp/MRAG-Bench`
-   HuggingFace dataset (this artifact does not redistribute imagery).
-2. Materialises the C₂ image stack per the schedule and distractor
-   index in this release.
-3. Runs Qwen2.5-VL-7B with greedy decoding (T=0) and the constrained
-   first-token decoder over the 240-q sub-sample × 8 orders × {official,
-   q-ret-neutral} = 3840 forward passes.
-4. Writes a fresh prediction-log JSONL.
-5. Re-runs step (2) above on the freshly generated file.
+```bash
+python scoring/compute_official_metric.py \
+    --treatment predictions/qwen25vl-7b_c2_qret-neutral_full1251.jsonl \
+    --control   predictions/qwen25vl-7b_c2_official_full1251.jsonl \
+    --schedule  order_schedules/schedule_v1.json \
+    --cell      C2 \
+    --metric    M0 M1 Acc \
+    --n-boot    5000 \
+    --seed      42
+```
 
-Expected runtime on a single 24 GB GPU: approximately **10 minutes**
-(MRAG-Order-Lite is 240q × 8 orders × 2 protocols × ~1.2 s/forward).
+Expected JSON output:
 
----
+```
+metrics.M0.delta_pp         +5.36
+metrics.M0.ci95_lo_pp       +2.72 (within ~0.1 pp)
+metrics.M0.ci95_hi_pp       +7.99 (within ~0.1 pp)
+metrics.M0.ci_excludes_zero true
 
-## Mapping back to the paper
-
-| Sanity reproduction value | Paper reference |
-|---|---|
-| ΔM₀ = +5.36 pp [+2.72, +7.99] | Table 4 row "Qwen C₂ q-ret" (full 1251q) |
-| ΔAcc = −0.55 pp [−1.80, +0.65] | Same row, ΔAcc column |
-| Schedule deterministic seeds | Section 4 (audit harness) "Permutation schedule" paragraph |
-| Paired-qid bootstrap B = 5000 seed = 42 | Section 4 "Statistics" paragraph |
-
-Reviewers who reproduce this single cell are reproducing the C₂ row of
-the paper's main empirical claim (image-only component of the 2 × 2
-attribution decomposition reported in Table 4 / Section 5 prose).
+metrics.M1.delta_pp         +3.52
+metrics.Acc.delta_pp        -0.55
+```
 
 ---
 
-*This file will be replaced by an executable walkthrough once the
-forthcoming scoring scripts and prediction-log files land in this
-release. The expected outputs above will not change.*
+## 3. Full Table 2 sweep (17 paper rows, ~8 minutes)
+
+The scoring command above can be applied to every paper row by
+swapping the `(treatment, control)` pair. The README "Paper-to-release
+crosswalk" table lists all 17 pairings and their expected ΔM₀ values:
+
+- 6 q-retention ablation rows (Qwen and InternVL × C₁/C₂/C₃)
+- 7 direct query-dropped variant rows (Qwen × C₁/C₂/C₃, Qwen C₂
+  alternate-index check, InternVL × C₁/C₂/C₃)
+- 4 prompt-control 2 × 2 attribution diagnostic rows (Qwen × C₁/C₂
+  × prompt-only / image-only)
+
+Each pair reproduces the paper point estimate exactly. The 95% CI
+bounds may differ by up to ~0.3 pp from the values printed in the
+paper because the bundled scorer uses NumPy's `default_rng(seed=42)`
+while the paper's analysis used `RandomState(seed=42)`; the
+substantive conclusion (CI ⊥ 0 versus CI ⊃ 0) is invariant under that
+RNG choice on every row.
+
+A reviewer who wants to batch-verify can use any shell loop that
+iterates the crosswalk. A minimal example:
+
+```bash
+for spec in \
+  "qwen25vl-7b_c1_qret-neutral qwen25vl-7b_c1_official C1" \
+  "qwen25vl-7b_c2_qret-neutral qwen25vl-7b_c2_official C2" \
+  "qwen25vl-7b_c3_qret-neutral qwen25vl-7b_c3_official C3" \
+  "internvl2_5-8b_c1_qret-neutral internvl2_5-8b_c1_official C1" \
+  "internvl2_5-8b_c2_qret-neutral internvl2_5-8b_c2_official C2" \
+  "internvl2_5-8b_c3_qret-neutral internvl2_5-8b_c3_official C3"
+do
+  read t c cell <<< "$spec"
+  python scoring/compute_official_metric.py \
+    --treatment predictions/${t}_full1251.jsonl \
+    --control   predictions/${c}_full1251.jsonl \
+    --schedule  order_schedules/schedule_v1.json \
+    --cell      $cell --metric M0 --n-boot 5000 --seed 42
+done
+```
+
+---
+
+## 4. Optional: end-to-end GPU reproduction
+
+For reviewers who do not want to trust the bundled prediction logs
+and have a 24 GB+ GPU available, an `end_to_end.sh` script will be
+added that materialises MRAG-Bench imagery from the upstream
+`uclanlp/MRAG-Bench` HuggingFace dataset (**this artifact does not
+redistribute imagery**), runs the audited backbone (Qwen2.5-VL-7B or
+InternVL2.5-8B) with greedy decoding (T=0) over the 1251 questions ×
+8 orders × {official, q-ret-neutral, direct} grids, and writes
+freshly-generated prediction-log JSONL files that this scorer should
+accept unchanged. Wall-clock at ~1 s/forward on a 48 GB GPU is
+roughly 6–8 hours per backbone per condition pair; data-parallel
+sharding across N GPUs divides that by N. CPU-only re-scoring (the
+path above) is the recommended sanity reproduction.
+
+---
+
+## 5. Manifest re-validation (optional)
+
+```bash
+python -m pip install mlcroissant==1.1.0
+mlcroissant validate --jsonld croissant.json
+```
+
+Should print `Done.` with no errors.
+
+---
+
+## 6. Numerical reproduction note
+
+The point estimates `delta_pp` are deterministic functions of the
+bundled prediction logs and the schedule, so they will match the
+paper exactly. The 95% paired-qid bootstrap CI bounds depend on the
+NumPy RNG used by the resampler; this release pins NumPy's
+`default_rng(seed=42)`. The substantive conclusions (CI ⊥ 0 on every
+"q-retention" and "direct" row, CI ⊃ 0 on the prompt-only rows) are
+invariant under that RNG choice on the bundled prediction logs.

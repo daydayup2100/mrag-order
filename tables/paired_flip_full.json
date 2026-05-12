@@ -1,0 +1,100 @@
+{
+  "$schema_version": "1.0",
+  "name": "Comparable-core M0 and M1 on C2 noisy, full 1251-qid matched intersection",
+  "description": "Numerical data underlying the M0 column of paper Table 3 (Comparable-core order sensitivity). Per-backbone per-qid prediction-flip rate (M0), correctness-flip rate (M1), and noisy-order error rate, computed from the bundled predictions/*_c2_official_full1251.jsonl files with B=5000 paired-qid bootstrap (seed=42).",
+  "metric_definitions": {
+    "prediction_flip_rate (M0)": "per-qid fraction with any-pair disagreement on predicted option letter across the 8 matched orders",
+    "correctness_flip_rate (M1)": "per-qid fraction with any-pair disagreement on correctness across the 8 matched orders",
+    "pair_disagreement_correctness": "mean fraction of (k, k') order pairs disagreeing on correctness per qid",
+    "noisy_order_error_rate": "mean fraction of orders the model gets wrong per qid"
+  },
+  "bootstrap": {
+    "n_boot": 5000,
+    "seed": 42,
+    "ci_level": "95% percentile"
+  },
+  "cell": "C2",
+  "condition": "C2 noisy (input + GT + 3 ColPali distractors), official protocol, role-claiming prompt, constrained first-token argmax decoder",
+  "n_qids": 1251,
+  "n_orders_per_qid": 8,
+  "full_set_noisy": {
+    "Qwen2.5-VL-7B": {
+      "prediction_flip_rate": {
+        "point": 0.23980815347721823,
+        "ci95_lo": 0.2158273381294964,
+        "ci95_hi": 0.26298960831334933,
+        "n_qids": 1251
+      },
+      "correctness_flip_rate": {
+        "point": 0.1950439648281375,
+        "ci95_lo": 0.17346123101518784,
+        "ci95_hi": 0.21742605915267785,
+        "n_qids": 1251
+      },
+      "pair_disagreement_correctness": {
+        "point": 0.0678956834532374,
+        "ci95_lo": 0.06002697841726619,
+        "ci95_hi": 0.07598920863309352,
+        "n_qids": 1251
+      },
+      "noisy_order_error_rate": {
+        "point": 0.34212629896083135,
+        "ci95_lo": 0.31864508393285373,
+        "ci95_hi": 0.36650679456434854,
+        "n_qids": 1251
+      }
+    },
+    "InternVL2.5-8B": {
+      "prediction_flip_rate": {
+        "point": 0.26778577138289367,
+        "ci95_lo": 0.24380495603517185,
+        "ci95_hi": 0.293365307753797,
+        "n_qids": 1251
+      },
+      "correctness_flip_rate": {
+        "point": 0.19984012789768185,
+        "ci95_lo": 0.1782573940847322,
+        "ci95_hi": 0.22302158273381295,
+        "n_qids": 1251
+      },
+      "pair_disagreement_correctness": {
+        "point": 0.06896982414068745,
+        "ci95_lo": 0.06107613908872902,
+        "ci95_hi": 0.07748800959232614,
+        "n_qids": 1251
+      },
+      "noisy_order_error_rate": {
+        "point": 0.4499400479616307,
+        "ci95_lo": 0.42496003197442045,
+        "ci95_hi": 0.47482014388489213,
+        "n_qids": 1251
+      }
+    },
+    "Phi-3.5-Vision": {
+      "prediction_flip_rate": {
+        "point": 0.3101518784972022,
+        "ci95_lo": 0.28457234212629895,
+        "ci95_hi": 0.33573141486810554,
+        "n_qids": 1251
+      },
+      "correctness_flip_rate": {
+        "point": 0.2278177458033573,
+        "ci95_lo": 0.20463629096722621,
+        "ci95_hi": 0.2509992006394884,
+        "n_qids": 1251
+      },
+      "pair_disagreement_correctness": {
+        "point": 0.08103517186251,
+        "ci95_lo": 0.07236710631494804,
+        "ci95_hi": 0.08995303756994405,
+        "n_qids": 1251
+      },
+      "noisy_order_error_rate": {
+        "point": 0.5279776179056754,
+        "ci95_lo": 0.502498001598721,
+        "ci95_hi": 0.5524580335731415,
+        "n_qids": 1251
+      }
+    }
+  }
+}

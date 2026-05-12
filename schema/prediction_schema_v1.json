@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anonymous.4open.science/mrag-order/schema/prediction_schema_v1.json",
+  "title": "MRAG-Order prediction record (v1)",
+  "description": "Each line of a predictions.jsonl file is one record matching this schema. One record represents the model's decoded answer letter for one (qid, order, condition, protocol) cell of the audit harness.",
+  "type": "object",
+  "required": ["qid", "cell", "order_label", "pred", "gt", "method"],
+  "additionalProperties": true,
+  "properties": {
+    "qid": {
+      "type": "string",
+      "description": "MRAG-Bench question id (string form of the upstream integer id)."
+    },
+    "cell": {
+      "type": "string",
+      "enum": ["C1", "C2", "C3"],
+      "description": "Retrieval condition: C1 clean ground-truth, C2 ground-truth plus 3 ColPali distractors, C3 ColPali natural top-5."
+    },
+    "order_label": {
+      "type": "string",
+      "enum": ["random_0", "random_1", "random_2", "random_3", "random_4", "random_5", "gt_first", "gt_last", "canonical", "reverse"],
+      "description": "One of the 8 deterministic orders in schedule_v1.json. C1 and C2 use random_0..5 plus gt_first / gt_last; C3 uses random_0..5 plus canonical / reverse."
+    },
+    "method": {
+      "type": "string",
+      "enum": ["vanilla", "avg_logit"],
+      "description": "Decoding method. 'vanilla' is the per-order constrained first-token argmax over {A,B,C,D} used by every audit-side cell in the paper, and is what the scoring harness consumes. 'avg_logit' is the average-logit pooling control reported as a negative result in the appendix; it is a per-qid (not per-order) record with order_label='pooled' and is not part of the main audit pipeline."
+    },
+    "pred": {
+      "type": "string",
+      "enum": ["A", "B", "C", "D"],
+      "description": "Decoded option letter."
+    },
+    "gt": {
+      "type": "string",
+      "enum": ["A", "B", "C", "D"],
+      "description": "Gold option letter, inherited from MRAG-Bench."
+    },
+    "scenario": {
+      "type": "string",
+      "description": "MRAG-Bench scenario tag (Angle, Scope, Obstruction, Partial, Deformation, Biological, Incomplete, Others)."
+    },
+    "perm": {
+      "type": "array",
+      "items": {"type": "integer"},
+      "description": "The evidence-image permutation used for this (qid, order_label). Matches schedule_v1.json entry."
+    },
+    "n_images": {
+      "type": "integer",
+      "description": "Number of images in the prompt for this record (varies by protocol: dropped-query cells have one less image than retained-query cells)."
+    },
+    "letter_lp": {
+      "type": "object",
+      "description": "Per-letter log-probabilities from the constrained first-token decoder. Optional; not consumed by the audit scorer.",
+      "properties": {
+        "A": {"type": "number"},
+        "B": {"type": "number"},
+        "C": {"type": "number"},
+        "D": {"type": "number"}
+      }
+    }
+  }
+}
